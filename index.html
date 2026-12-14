@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0a1012">
+  <title>Breakwater — Villafranca</title>
+  <link rel="icon" type="image/png" href="assets/breakwater.png">
+  <link rel="preload" as="image" href="assets/breakwater.png">
+  <style>
+    @font-face{font-family:Anton;src:url('assets/anton.ttf') format('truetype');font-display:swap}
+    @font-face{font-family:Barlow;src:url('assets/barlow.ttf') format('truetype');font-weight:700;font-display:swap}
+    :root{
+      color-scheme:dark;--accent:#ff6928;--ice:#65e8f3;--paper:#f8f6ef;--ink:#0a1012;
+      --line:rgba(232,244,249,.22);--display:Anton,Impact,sans-serif;
+      --label:Barlow,'Arial Narrow',sans-serif;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace
+    }
+    *{box-sizing:border-box}
+    html,body{width:100%;height:100%;overflow:hidden}
+    body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.4 'Helvetica Neue',Helvetica,sans-serif}
+    button,a,select{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    button{appearance:none;background:none;border:0;padding:0}
+    a{text-decoration:none}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+    [hidden]{display:none!important}
+    #lobby,#battle,#screen,#hud{position:fixed;inset:0;width:100%;height:100%}
+    #screen{outline:none;touch-action:none}
+    #hud{pointer-events:none}
+    #lobby{
+      --pad:max(4vw,env(safe-area-inset-left));--top:clamp(70px,10vh,102px);
+      --inset:max(6.2vw,env(safe-area-inset-left));--action:clamp(305px,25.5vw,450px);
+      display:flex;flex-direction:column;isolation:isolate;
+      user-select:none;-webkit-user-select:none;overflow:hidden;
+      font:700 clamp(16px,1.27vw,25px)/1 var(--label);text-transform:uppercase;letter-spacing:.055em
+    }
+    #lobby::before,#lobby::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-2}
+    #lobby::before{background:#081012 url('assets/breakwater.png') 64% 24%/cover no-repeat;animation:focus-in 1s both ease-out}
+    #lobby::after{
+      background:linear-gradient(90deg,#030a0ec4,#030a0e99 22%,#030a0e40 43%,transparent 57%),
+                 linear-gradient(0deg,#040b10d6,transparent 21%,transparent 78%,#0307096b 88%,#030609cf 100%);
+      z-index:-1
+    }
+    .embers{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+    .embers::before,.embers::after{
+      content:"";position:absolute;inset:80% auto auto 35%;width:3px;height:1.5px;transform:rotate(-15deg);
+      background:#ffa662;box-shadow:10vw 4vh 2px #ffa662,4vw -15vh 1px #fd7e29,8vw -18vh 3px #ff8132,
+      15vw 8vh 1px #ffb76b,-6vw -30vh 2px #ffa961,13vw -8vh 0px #ffa76b,-25vw 14vh 2px #fb803b,
+      6vw 6vh 1px #ea5e1d,9vw -3vh 0 #fea160,32vw -9vh 2px #ffa158,19vw 4vh 3px #ffb66a;
+      animation:updraft 8s linear infinite;filter:drop-shadow(0 0 5px #ff6928)
+    }
+    .embers::after{left:23%;animation-duration:11s;animation-delay:-5s}
+    #lobby svg{display:block;flex:none}
+    .symbol{width:1.23em;height:1.23em;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
+    .mast,.tabs,.wordmark,.utilities,.locale,.briefing,.place,.facts,.facts span,.session-label,.foot,.foot a,.foot button{
+      display:flex;align-items:center
+    }
+    .mast{
+      height:var(--top);padding:0 var(--pad);
+      background:linear-gradient(to bottom,#070d10a1,#070d1038);
+      border-bottom:1px solid #f5fafb2b;flex:none
+    }
+    .wordmark{
+      gap:.46em;font:normal clamp(20px,1.77vw,38px)/1 var(--display);
+      letter-spacing:.035em;transform:skewX(-7deg)
+    }
+    .wordmark svg{width:1.77em;height:1.08em;fill:var(--accent)}
+    .tabs{margin-left:clamp(45px,6.35vw,135px);gap:clamp(32px,3.5vw,64px);height:100%}
+    .tabs>*{
+      display:flex;align-items:center;position:relative;height:100%;letter-spacing:.075em;
+      text-transform:uppercase;color:#e3e6e5;text-shadow:0 1px 10px #000;transition:color .16s
+    }
+    .tabs [aria-current]{color:var(--accent)}
+    .tabs [aria-current]::after{content:"";position:absolute;background:currentColor;bottom:-1px;left:-.35em;right:-.35em;height:3px;box-shadow:0 -1px 14px #ff712182}
+    .utilities{margin-left:auto;gap:clamp(10px,1.35vw,28px);height:100%}
+    #lobby .utilities button{display:grid;place-items:center;width:1.9em;height:2.4em}
+    #lobby .utilities .symbol{width:1.35em;height:1.35em}
+    .utilities .break{height:24px;width:1px;background:var(--line);margin:0 .22em}
+    #volume[aria-pressed="true"] .muted,#volume[aria-pressed="false"] .playing{display:none}
+    .locale{position:relative;gap:.5em;min-height:40px}
+    #lobby .utilities .locale .symbol{width:1.08em;height:1.08em}
+    #lobby select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+    #lobby .locale:focus-within,#lobby .bot-select:focus-within{outline:2px solid var(--accent);outline-offset:4px}
+    #lobby .caret{width:.78em;fill:none;stroke:currentColor;stroke-width:2}
+    #lobby button:not(#deploy):hover,#lobby a:hover,#lobby .locale:hover{color:var(--accent)}
+    .briefing{flex:1;padding-left:var(--inset);animation:slide-in .55s ease-out both}
+    .place{
+      gap:.82em;font:700 clamp(14px,1.1vw,24px)/1 var(--label);letter-spacing:.22em;color:#f3f1ea
+    }
+    .place::before{content:"";width:2.3em;height:2px;background:var(--accent)}
+    .flag{width:1.37em;height:.87em;background:linear-gradient(#d83225 25%,#ffca28 25% 75%,#d83225 75%)}
+    #lobby h1{
+      font:normal min(8.6vw,15vh)/1.08 var(--display);
+      letter-spacing:-.012em;color:var(--paper);margin:.18em 0 .2em -.025em;
+      text-shadow:1px 3px 12px #03070930
+    }
+    .facts{gap:1.13em;font-size:clamp(16px,1.35vw,28px);letter-spacing:.055em}
+    .facts span{gap:.48em}
+    .facts i{width:1px;height:1em;background:#e6eaee6e}
+    .facts .symbol{color:var(--accent)}
+    .match-actions{width:var(--action);display:grid;gap:clamp(9px,1.4vh,16px);margin-top:clamp(36px,7.3vh,100px)}
+    .bot-select{
+      position:relative;display:flex;align-items:center;gap:.65em;
+      height:clamp(48px,6.9vh,70px);border:1px solid #e7efef54;
+      background:#111819bf;padding:0 1.05em;transition:border-color .16s;
+      font-size:clamp(15px,1.12vw,22px);letter-spacing:.06em
+    }
+    .bot-select:hover{border-color:var(--accent)}
+    .bot-select .rank{width:1.13em;height:1.25em;fill:currentColor;color:#dee1de}
+    #level{margin-left:auto;color:#fff}
+    .bot-select .hint{color:#c3cacc}
+    #deploy{
+      display:flex;align-items:center;gap:.75em;position:relative;isolation:isolate;
+      width:100%;height:clamp(64px,9.2vh,95px);padding:0 1.04em;
+      font:normal clamp(22px,1.8vw,38px)/1 var(--display);letter-spacing:.052em;
+      text-transform:uppercase;color:#0f1212;background:var(--accent);
+      clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%);
+      transition:background .16s,transform .16s
+    }
+    #deploy .go{width:.78em;height:.91em;fill:currentColor}
+    #deploy::after{
+      content:"";position:absolute;height:100%;width:2.85em;right:-.15em;top:0;transform:skewX(-22deg);z-index:-1;
+      background:repeating-linear-gradient(90deg,#49180425 0 .37em,transparent .37em .66em)
+    }
+    #deploy:focus-visible,#deploy:hover{background:#ff8846;transform:translateX(4px);box-shadow:inset 0 0 0 2px #ffe1bd}
+    #deploy:active{transform:translateY(1px)}
+    #deploy:disabled{cursor:progress;filter:grayscale(.4)}
+    .foot{
+      height:var(--top);justify-content:space-between;padding:0 var(--pad);
+      color:#e0e3de;font-size:clamp(14px,1.06vw,20px);flex:none
+    }
+    .foot a,.foot button{gap:.7em;min-height:40px;text-transform:uppercase;letter-spacing:.1em}
+    .foot a .symbol{width:1.4em;height:1.4em}
+    .foot .arrow{width:1.06em;color:var(--accent)}
+    @keyframes slide-in{from{opacity:0;transform:translateX(-18px)}}
+    @keyframes focus-in{from{transform:scale(1.025)}}
+    @keyframes updraft{0%{opacity:0;transform:translate(1vw,18vh)}40%{opacity:.88}100%{opacity:0;transform:translate(-7vw,-34vh)}}
+    @media(prefers-reduced-motion:reduce){.briefing,#lobby::before,.embers::before,.embers::after{animation:none}}
+    @media(max-aspect-ratio:4/3){
+      #lobby::before{background-position:70% center}
+      #lobby::after{background:linear-gradient(90deg,#04090dd9,transparent 76%),linear-gradient(0deg,#05090cbb,transparent 55%,#04080c5e)}
+      #lobby h1{font-size:9vw}
+    }
+    @media(max-width:920px){
+      #lobby{--pad:3.5vw;--inset:5vw;--action:290px}
+      .tabs{gap:22px;margin-left:6vw}
+      .utilities{gap:8px}
+      .mast{font-size:15px}
+      .facts{gap:.8em;font-size:15px}
+    }
+    @media(max-aspect-ratio:1/1){
+      #lobby{--inset:6vw;--pad:6vw;--top:clamp(60px,8vh,84px);--action:min(88vw,380px)}
+      #lobby::before{background-position:79% top;background-size:auto 78%}
+      #lobby::after{background:linear-gradient(0deg,#050d10 0% 22%,#04090ed9 34%,#03090e5e 58%,transparent 72%,#03080ebd 100%)}
+      .mast{height:auto;padding-block:18px;flex-wrap:wrap;row-gap:11px;padding-bottom:0;background:#060c1096}
+      .tabs{order:3;flex-basis:100%;margin:0;height:42px;gap:8vw}
+      .briefing{align-items:end;padding-bottom:4vh}
+      #lobby h1{font-size:min(15vw,11vh)}
+      .match-actions{margin-top:4vh}
+      .wordmark{font-size:clamp(17px,4.5vw,24px)}
+      .utilities{gap:6px}
+      .utilities .break{display:none}
+      .foot{font-size:13px}
+    }
+    @media(max-height:600px) and (orientation:landscape){
+      #lobby{--pad:3vw;--inset:5vw;--top:52px;--action:245px}
+      .mast{font-size:14px}
+      .wordmark{font-size:17px}
+      .tabs{margin-left:5vw;gap:18px}
+      .utilities{gap:3px}
+      .place,.facts,.foot{font-size:13px}
+      .match-actions{margin-top:5vh;gap:7px}
+      #lobby h1{font-size:min(8vw,13.5vh)}
+      .bot-select{height:36px;font-size:13px}
+      #deploy{height:46px;font-size:18px}
+    }
+    @media(max-width:380px) or (max-width:680px) and (orientation:landscape){
+      .wordmark{font-size:15px}
+      .tabs{gap:14px}
+      .mast{font-size:13px}
+      .facts,.foot{font-size:12px}
+      .utilities .break{display:none}
+      .foot .expandText{display:none}
+    }
+  </style>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <main id="lobby">
+    <div class="embers" aria-hidden="true"></div>
+    <header class="mast">
+      <div class="wordmark">
+        <svg viewBox="0 0 43 26" aria-hidden="true"><path d="M0 26 10 0h9L9 26zm12 0L22 0h9L21 26zm12 0L34 0h9L33 26z"/></svg>
+        Breakwater
+      </div>
+      <nav class="tabs">
+        <span aria-current="page" data-t="play">Play</span>
+        <button id="armory" data-t="loadout">Loadout</button>
+        <button id="controls" data-t="controls">Controls</button>
+      </nav>
+      <div class="utilities">
+        <label class="locale">
+          <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20m-10-10c6 4.8 6 15.2 0 20-6-4.8-6-15.2 0-20Z"/></svg>
+          <span id="lang">EN</span>
+          <svg class="caret" viewBox="0 0 16 10" aria-hidden="true"><path d="m2 2 6 6 6-6"/></svg>
+          <select id="language" aria-label="Language">
+            <option lang="en" value="en">English</option>
+            <option lang="es" value="es">Español</option>
+            <option lang="fr" value="fr">Français</option>
+            <option lang="de" value="de">Deutsch</option>
+          </select>
+        </label>
+        <span class="break"></span>
+        <button id="volume" title="Sound" aria-label="Sound" aria-pressed="true">
+          <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 4 5.8 9H2v6h3.8l5.2 5z"/>
+            <path class="muted" d="m16 9 6 6m0-6-6 6"/>
+            <path class="playing" d="M15.5 8a5.8 5.8 0 0 1 0 8M18.6 4.8a10 10 0 0 1 0 14.4"/>
+          </svg>
+        </button>
+        <button id="settings" title="Settings" aria-label="Settings">
+          <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9.9 2-.6 2.3-2 .9-2.1-1.1-2.4 3.8 1.7 1.8-.2 2.3-2 1.6 1.9 4.1 2.5-.5 1.8 1.4.1 2.5 4.5.8 1.1-2.3 2.1-.7 2.2 1.2 2.5-3.8-1.7-1.9.3-2.4 2.1-1.3-1.8-4.2-2.5.3-1.8-1.4-.2-2.5Z"/><circle cx="12" cy="12" r="3.4"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+    <section class="briefing">
+      <div>
+        <div class="place"><span class="flag"></span><span data-t="place">Navarra, Spain</span></div>
+        <h1>Villafranca</h1>
+        <div class="facts">
+          <span><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8"/><path d="M12 1v6m11 5h-6m-5 11v-6M1 12h6"/><circle cx="12" cy="12" r="1" fill="currentColor"/>
+          </svg><b data-t="mode">Team Deathmatch</b></span>
+          <i></i><span>3v3</span><i></i><span data-t="best">Best of 3</span>
+        </div>
+        <div class="match-actions">
+          <label class="bot-select">
+            <svg class="rank" viewBox="0 0 20 20" aria-hidden="true"><path d="m1 9 9-5 9 5V5l-9-5-9 5zm0 7 9-5 9 5v-4l-9-5-9 5z"/><path d="m10 14 3 2.5L10 19l-3-2.5z"/></svg>
+            <span class="hint" data-t="bots">Bot difficulty</span>
+            <span id="level">Normal</span>
+            <svg class="caret" viewBox="0 0 16 10" aria-hidden="true"><path d="m2 2 6 6 6-6"/></svg>
+            <select id="difficulty" aria-label="Bot difficulty">
+              <option value="0" data-t="easy">Easy</option>
+              <option value="1" data-t="normal" selected>Normal</option>
+              <option value="2" data-t="hard">Hard</option>
+            </select>
+          </label>
+          <button id="deploy">
+            <svg class="go" viewBox="0 0 20 24" aria-hidden="true"><path d="M1 1v22l18-11Z"/></svg>
+            <span data-t="start">Start match</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <footer class="foot">
+      <a id="tour" href="yincana.html">
+        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m17 7-3 7-7 3 3-7z"/></svg>
+        <span data-t="explore">Explore Villafranca</span>
+        <svg class="symbol arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+      </a>
+      <button id="expand" aria-label="Fullscreen">
+        <span class="expandText" data-t="full">Fullscreen</span>
+        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+      </button>
+    </footer>
+  </main>
+  <section id="battle" hidden>
+    <canvas id="screen" tabindex="-1"></canvas>
+    <div id="hud"></div>
+  </section>
+  <div id="modal" hidden></div>
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/bw-post.js"></script>
+  <script src="assets/actors/model.js"></script>
+  <script src="vendor/actor-gltf.js"></script>
+  <script src="arena.js"></script>
+  <script src="actors.js"></script>
+  <script src="sound.js"></script>
+  <script src="match.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

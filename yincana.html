@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#081926">
+  <title>Villafranca · La Yincana</title>
+  <link rel="icon" type="image/png" href="assets/villafranca.png">
+  <link rel="preload" as="image" href="assets/villafranca.png">
+  <style>
+    @font-face{font-family:Anton;src:url('assets/anton.ttf') format('truetype');font-display:swap}
+    @font-face{font-family:Barlow;src:url('assets/barlow.ttf') format('truetype');font-weight:700;font-display:swap}
+    @font-face{font-family:Dafoe;src:url('assets/dafoe.ttf') format('truetype');font-display:swap}
+    :root{--paper:#fff5db;--ink:#081926;--gold:#ffc329;--teal:#36dbc0;color-scheme:dark}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;overflow:hidden;background:var(--ink);color:var(--paper);font:16px 'Trebuchet MS',sans-serif}
+    button{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
+    button,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    :focus-visible{outline:3px solid var(--gold);outline-offset:5px}
+
+    /* The cover and the three menu actions form one lockup, scaled to the available height. */
+    #home{
+      --edge:clamp(22px,3vw,62px);--side:clamp(24px,3.5vw,72px);
+      position:fixed;inset:0;isolation:isolate;overflow:hidden;
+      background:#061724;user-select:none;-webkit-user-select:none
+    }
+    #home:before,#home:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+    #home:before{background:url('assets/villafranca.png') 63% 12%/cover no-repeat}
+    #home:after{
+      background:linear-gradient(90deg,rgba(2,14,24,.54),rgba(2,14,24,.47) 28%,rgba(2,14,24,.18) 48%,transparent 62%),
+                 linear-gradient(0deg,rgba(0,9,19,.64),transparent 17%,transparent 91%,rgba(0,9,19,.14))
+    }
+    #home svg{display:block;flex-shrink:0}
+    #home .icon{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9}
+    .options,.edge-action{position:absolute;display:flex;align-items:center;z-index:2}
+    .options{right:max(var(--side),env(safe-area-inset-right));top:max(var(--edge),env(safe-area-inset-top));gap:12px}
+    .menu-tool{
+      display:inline-flex;justify-content:center;align-items:center;gap:10px;height:46px;min-width:46px;
+      color:#fff9ec;background:#061724dc;border:1px solid #fff5db66;border-radius:24px;
+      box-shadow:0 2px 4px #030d1526;position:relative;font-size:18px;
+      transition:background .16s,color .16s,border-color .16s
+    }
+    #home .menu-tool:hover,.menu-tool:focus-within{background:var(--ink);color:var(--gold);border-color:var(--gold)}
+    #home .menu-tool:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+    #home .lang{padding:0 16px;font:700 18px Barlow,sans-serif;letter-spacing:.035em}
+    #home .lang .chevron{width:16px;height:16px}
+    #language{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:16px sans-serif}
+    #sound[aria-pressed="true"] .silence,#sound:not([aria-pressed="true"]) .waves{display:none}
+    #credits{
+      left:max(var(--side),env(safe-area-inset-left));min-height:44px;gap:9px;
+      font:700 17px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.09em;
+      color:#fff5dbdb;text-shadow:0 2px 4px #02101b
+    }
+    #credits,#fullscreen{bottom:max(calc(var(--edge) * .84),env(safe-area-inset-bottom))}
+    #fullscreen{position:absolute;right:max(var(--side),env(safe-area-inset-right))}
+    #fullscreen .contract,:fullscreen #fullscreen .expand{display:none}
+    :fullscreen #fullscreen .contract{display:inline}
+
+    .menu{
+      position:absolute;left:29%;top:50.5%;transform:translate(-50%,-50%);
+      width:min(48vw,82vh);container-type:inline-size;text-align:center
+    }
+    .brand{transform:rotate(-4.5deg);margin:0;animation:ink-in .5s ease-out both}
+    .place{
+      display:flex;align-items:center;justify-content:center;gap:.7em;
+      font:700 clamp(14px,3.05cqw,30px)/1 Barlow,sans-serif;
+      text-transform:uppercase;letter-spacing:.22em;text-shadow:0 2px 5px #08131e
+    }
+    .place:before,.place:after{
+      content:"";width:3.5em;height:2px;display:block;background:var(--gold);
+      clip-path:polygon(0 50%,95% 0,100% 100%,10% 100%)
+    }
+    .place:after{transform:rotate(180deg)}
+    .place .spot{background:var(--gold);width:.26em;height:.26em;border-radius:50%}
+    .lettering{width:100%;overflow:visible;filter:drop-shadow(0 .6cqw 0 #03121b) drop-shadow(1px 4px 5px #05131c66)}
+    .lettering .town{font:normal 204px Anton,Impact,sans-serif;letter-spacing:1px}
+    .lettering .script{font:normal 196px Dafoe,cursive}
+    #play{
+      margin:9.1cqw auto 0;position:relative;display:flex;align-items:center;justify-content:center;gap:.62em;
+      width:53cqw;height:12.1cqw;min-height:46px;isolation:isolate;
+      font:normal clamp(22px,5.1cqw,52px)/1 Anton,sans-serif;letter-spacing:.06em;
+      text-transform:uppercase;color:#091925;transform:rotate(-1.5deg);
+      filter:drop-shadow(2px 5px 0 #03141e);transition:transform .16s
+    }
+    .swipe{position:absolute;inset:0;width:100%;height:100%;color:var(--gold);z-index:-1;transition:color .16s}
+    #play:hover,#play:focus-visible{transform:rotate(-1.5deg) scale(1.055)}
+    #play:hover .swipe{color:#ffd351}
+    #play:active{transform:translateY(3px) rotate(-1.5deg)}
+    #play .triangle{width:.75em;height:.75em}
+    .links{margin-top:3.7cqw;display:flex;align-items:center;justify-content:center;gap:4cqw}
+    .links button{
+      display:flex;align-items:center;gap:.53em;font:700 clamp(17px,3.45cqw,32px)/1 Barlow,sans-serif;
+      text-transform:uppercase;min-height:42px;letter-spacing:.055em;text-shadow:0 2px 4px #050c18;
+      transition:color .16s,transform .16s;filter:drop-shadow(0 2px 1px #03121b88)
+    }
+    #home .links .icon{width:1.23em;height:1.23em}
+    .links:before{content:"";order:1;width:1px;height:1.25em;background:#fff5db7d;transform:rotate(12deg)}
+    #map{order:2}
+    #credits:hover,.links button:hover,.links button:focus-visible{color:var(--gold)}
+    #return-lobby{
+      position:absolute;left:max(var(--side),env(safe-area-inset-left));top:max(var(--edge),env(safe-area-inset-top));
+      z-index:2;display:flex;gap:6px;align-items:center;padding:0 12px;height:40px;
+      background:#061724c7;border-radius:22px;border:1px solid #fff5db66;color:var(--paper);
+      font:700 15px Barlow,sans-serif;letter-spacing:.055em;text-transform:uppercase;text-decoration:none
+    }
+    #return-lobby:hover{color:var(--gold);border-color:currentColor}
+    @media(max-width:365px){#return-lobby{width:40px;overflow:hidden;gap:20px}}
+    .links button:hover{transform:translateY(-2px)}
+    @keyframes ink-in{from{opacity:0;transform:translateY(.6em) rotate(-6deg) scale(.96)}}
+    @media(prefers-reduced-motion:reduce){.brand{animation:none}}
+    @media(min-aspect-ratio:2/1){.menu{left:28%}#home:before{background-position:60% 4%}}
+    @media(max-aspect-ratio:6/5){
+      #home:before{background-position:67% top}
+      #home:after{background:linear-gradient(90deg,#041624c7,transparent 71%),linear-gradient(0deg,#04162499,transparent 30%)}
+      .menu{width:54vw;left:31%;top:53%}
+    }
+    @media(max-aspect-ratio:1/1){
+      #home{--edge:20px;--side:20px}
+      #home:before{bottom:22%;background-position:93% top}
+      #home:after{background:linear-gradient(0deg,#051624 2%,#051624 23%,#05162497 45%,transparent 66%)}
+      .menu{left:50%;top:auto;bottom:max(11%,calc(env(safe-area-inset-bottom) + 60px));transform:translateX(-50%);width:min(88vw,65vh)}
+      #play{margin-top:7cqw;width:61cqw;height:14cqw;min-height:54px}
+      .links{gap:5cqw}
+      .place{font-size:max(14px,3.5cqw)}
+    }
+    @media(max-width:600px),(max-height:560px){
+      #home{--edge:15px;--side:16px}
+      .options{gap:8px}
+      .menu-tool{height:40px;min-width:40px;font-size:16px}
+      #home .lang{font-size:16px;padding:0 13px;gap:7px}
+      #credits{font-size:14px;min-height:40px}
+    }
+    @media(max-height:500px) and (orientation:landscape){
+      .menu{top:46%;width:min(48vw,78vh)}
+      .links{margin-top:1cqw}
+      .links button{font-size:14px}
+      #play{margin-top:5cqw;min-height:37px;width:63cqw;font-size:20px}
+      #credits,#fullscreen{bottom:6px}
+      .place{font-size:12px}
+    }
+  </style>
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <main id="home">
+    <a id="return-lobby" href="index.html" aria-label="Breakwater">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>Breakwater
+    </a>
+    <div class="options">
+      <button id="sound" class="menu-tool" type="button" aria-label="Sonido" title="Sonido" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 4 5.8 9H2v6h3.8l5.2 5z"/>
+          <path class="silence" d="m16 9 6 6m0-6-6 6"/>
+          <path class="waves" d="M15.5 8a5.8 5.8 0 0 1 0 8M18.6 4.8a10 10 0 0 1 0 14.4"/>
+        </svg>
+      </button>
+      <label class="lang menu-tool">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/>
+        </svg>
+        <span id="langLabel">Español</span>
+        <svg class="icon chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+        <select id="language" aria-label="Idioma">
+          <option value="es" lang="es">Español</option>
+          <option value="en" lang="en">English</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="de" lang="de">Deutsch</option>
+        </select>
+      </label>
+    </div>
+    <div class="menu">
+      <h1 class="brand">
+        <span class="place">Navarra <span class="spot"></span> <span id="country">España</span></span>
+        <svg class="lettering" aria-hidden="true" viewBox="0 0 1000 373" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="weathered" x="-3%" y="-6%" width="106%" height="112%" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="3" seed="48" result="grain"/>
+              <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12 0 0 0 -2.85" result="flecks"/>
+              <feComposite in="SourceGraphic" in2="flecks" operator="in"/>
+            </filter>
+          </defs>
+          <g transform="translate(13 0) skewX(-5)">
+            <text id="town" class="town" x="14" y="202" textLength="976" lengthAdjust="spacingAndGlyphs" stroke="#03131d" stroke-width="23" paint-order="stroke" stroke-linejoin="round" fill="#102533">VILLAFRANCA</text>
+            <text class="town" aria-hidden="true" x="14" y="192" textLength="976" lengthAdjust="spacingAndGlyphs" fill="#fff5db" filter="url(#weathered)">VILLAFRANCA</text>
+          </g>
+          <g transform="rotate(-3 500 250)" fill="#ffc329">
+            <text id="subtitle" class="script" x="492" y="306" text-anchor="middle" textLength="626" lengthAdjust="spacingAndGlyphs" stroke="#04141f" stroke-width="17" stroke-linejoin="round" paint-order="stroke">La Yincana</text>
+            <path d="M214 372q202-61 565-33l-44 3 18 3q-225-9-473 28l22-8-57 10 16-8z"/>
+            <path d="M309 378q117-23 305-28-202 13-305 28zm471-39 27 2-33 1z"/>
+          </g>
+        </svg>
+      </h1>
+      <button id="play" type="button">
+        <svg class="swipe" viewBox="0 0 420 90" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="currentColor" d="M13 8 118 5 85 3 357 2 325 5 415 3 403 9 420 8 402 16 414 17 406 23 411 24 402 36 404 43 397 51 404 54 395 67 406 66 391 74 401 75 386 81 413 82 265 85 300 87 52 86 18 89 24 85 2 84 16 78 0 78 14 67 9 65 18 56 12 53 21 41 16 37 25 30 12 28 26 20 8 18 34 12 0 13zM42 4 22 5 13 3 45 2zM4 62l10-10-9 5zm398-7 9-4-7 7zm-17 31-29 2 39-4z"/>
+          <path d="m18 26 24-6-24 2M12 73l34-5-27 2m368 6-21 1 33-5m-20-58 30-4-20 1m-12 61 18-4-3 3" fill="#081926" opacity=".8"/>
+        </svg>
+        <svg class="triangle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2.9A1.8 1.8 0 0 1 6.8 1.4l15 9.1a1.8 1.8 0 0 1 0 3l-15 9.1A1.8 1.8 0 0 1 4 21.1z"/></svg>
+        <span id="playLabel">Jugar</span>
+      </button>
+      <div class="links">
+        <button id="help" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 5.5h10c2.8 0 4 2 4.8 6.2l1 5c.4 3.1-2.4 4.1-4.4 2.1L15.6 16H8.4l-2.8 2.8c-2 2-4.8 1-4.4-2.1l1-5C3 7.5 4.2 5.5 7 5.5Z"/>
+            <path d="M6 10.8h4m-2-2v4m7-1.1h.1m2.5-2.2h.1"/>
+          </svg>
+          <span id="helpLabel">Cómo jugar</span>
+        </button>
+        <button id="map" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 5 6.5-3 7 3 6.5-3v17l-6.5 3-7-3L2 22zm6.5-3v17m7-14v17"/></svg>
+          <span id="mapLabel">Mapa</span>
+        </button>
+      </div>
+    </div>
+    <button id="credits" class="edge-action" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6m0-10v.2"/></svg>
+      <span id="creditsLabel">Créditos</span>
+    </button>
+    <button id="fullscreen" class="edge-action menu-tool" type="button" title="Pantalla completa" aria-label="Pantalla completa">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path class="expand" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
+        <path class="contract" d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/>
+      </svg>
+    </button>
+  </main>
+  <section id="game" hidden></section>
+  <div id="overlay" hidden></div>
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/bw-post.js"></script>
+  <script src="vendor/actor-gltf.js"></script>
+  <script src="map-data.js"></script>
+  <script src="culture.js"></script>
+  <script src="world.js"></script>
+  <script src="navigation.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

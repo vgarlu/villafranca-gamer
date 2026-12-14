@@ -1,0 +1,5 @@
+"Grey hiking backpack"
+(https://huggingface.co/datasets/scenario-labs/3d-collection/tree/main/assets/scenario_asset_3Hv78JNNRWdya69C4MnjG4Rs)
+by Scenario, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+AI-generated with meshy-7-img23d. Converted and optimized for the web by paprika3D.
+The downloaded GLB was dequantized and stored locally as assets/tour/hiking_pack.glb.

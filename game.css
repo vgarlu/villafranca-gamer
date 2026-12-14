@@ -1,0 +1,164 @@
+/* Villafranca · La Yincana. The title artwork and fonts live in yincana.html. */
+#game,#overlay{
+  --gutter:clamp(16px,2.5vw,42px);
+  --panel:rgba(6,25,37,.93);
+  --muted:#d2e1df;
+  --line:rgba(250,242,215,.2);
+  position:fixed;inset:0;
+}
+#game{user-select:none;-webkit-user-select:none;touch-action:none}
+#game svg,#overlay svg{
+  display:block;flex:none;width:1.26em;height:1.26em;fill:none;stroke:currentColor;
+  stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round
+}
+#gvView,#gvFull,#gvRadar{display:block;width:100%;height:100%}
+#gvView{position:absolute;inset:0;touch-action:none;cursor:grab;background:#163640}
+#gvView:active{cursor:grabbing}
+.gv-objective,.gv-tools,#gvMini,#gvGuideWrap,#gvTips,#gvStick{position:absolute}
+.gv-objective,#gvMini,#gvGuide,.gv-tools button,#gvTips,.gv-panel{
+  background:var(--panel);box-shadow:0 6px 24px #07192344
+}
+.gv-objective{
+  left:max(var(--gutter),env(safe-area-inset-left));top:max(var(--gutter),env(safe-area-inset-top));
+  width:min(355px,calc(100vw - 158px));border-left:4px solid var(--gold);padding:15px 18px 17px;
+  pointer-events:none;border-radius:0 8px 8px 0
+}
+.gv-kicker{display:flex;align-items:center;gap:9px;color:var(--gold);text-transform:uppercase;
+  font:700 15px/1.2 Barlow,sans-serif;letter-spacing:.09em}
+#gvProgress{margin-left:auto;color:var(--paper);font-variant-numeric:tabular-nums;letter-spacing:.025em}
+.gv-objective h2,.gv-panel h2{
+  margin:8px 0;font:400 27px/1.16 Anton,sans-serif;text-transform:uppercase;letter-spacing:.012em
+}
+#gvClue{color:var(--muted);line-height:1.35;font-size:15px}
+#gvMeter{display:flex;gap:4px;margin-top:14px}
+#gvMeter i{display:block;flex:1;height:4px;transform:skew(-14deg);background:#fff3}
+#gvMeter .active{background:var(--gold)}
+#gvMeter .cleared{background:var(--teal)}
+.gv-tools{display:flex;gap:10px;right:max(var(--gutter),env(safe-area-inset-right));top:max(var(--gutter),env(safe-area-inset-top))}
+.gv-tools button,.gv-close{
+  display:grid;place-content:center;width:46px;height:46px;border:1px solid #fff5db55;border-radius:50%;font-size:18px
+}
+.gv-tools button:hover,.gv-close:hover,#gvGuide:hover{color:var(--gold);border-color:var(--gold)}
+#gvMini{
+  left:var(--gutter);bottom:max(var(--gutter),env(safe-area-inset-bottom));width:clamp(140px,15vw,186px);
+  aspect-ratio:1;border:3px solid var(--paper);border-radius:50%
+}
+#gvMini:hover{border-color:var(--gold)}
+#gvRadar{border-radius:50%}
+#gvMini span,kbd{
+  display:inline-block;padding:3px 7px;line-height:1;border-radius:4px;
+  color:var(--ink);background:var(--paper);font:bold 14px/1.2 Barlow,sans-serif
+}
+#gvMini span{position:absolute;bottom:0;right:5%;box-shadow:0 3px 0 #081926}
+#gvGuideWrap{bottom:calc(64px + var(--gutter));left:50%;transform:translateX(-50%)}
+#gvGuide{
+  display:flex;align-items:center;gap:10px;padding:12px 18px 12px 12px;
+  border:1px solid var(--line);border-radius:8px;font:700 20px Barlow,sans-serif;
+  white-space:nowrap;transition:color .16s
+}
+#gvArrow{color:var(--gold);display:block}
+#gvArrow svg{fill:currentColor}
+#gvAuto{border-left:1px solid #fff5;padding-left:12px;text-transform:uppercase;letter-spacing:.05em;font-size:16px}
+#gvGuide[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+#gvTips{
+  display:flex;gap:9px;align-items:center;justify-content:center;bottom:var(--gutter);left:50%;transform:translateX(-50%);
+  white-space:nowrap;border-radius:6px;padding:9px 14px;font:700 16px Barlow,sans-serif
+}
+#gvTips kbd:not(:first-child){margin-left:6px}
+#gvStick{
+  touch-action:none;display:none;place-items:center;bottom:max(var(--gutter),env(safe-area-inset-bottom));left:var(--gutter);
+  width:110px;aspect-ratio:1;border:2px solid #fff9;border-radius:50%;background:#09192473
+}
+#gvStick span{width:39%;height:39%;border-radius:50%;background:var(--paper);box-shadow:0 3px 10px #08192666}
+#overlay{
+  z-index:10;background:#03131caa;backdrop-filter:blur(5px);display:grid;place-items:center;
+  padding:var(--gutter);overflow:auto;overscroll-behavior:contain
+}
+.gv-panel{
+  width:min(510px,100%);max-height:calc(100vh - 2 * var(--gutter));max-height:calc(100dvh - 2 * var(--gutter));overflow:auto;
+  position:relative;background:#0b2432;border:1px solid var(--line);border-top:5px solid var(--gold);
+  padding:clamp(22px,3vw,40px);border-radius:6px;animation:gv-open .19s ease-out;
+  box-shadow:0 24px 50px #03131c77;scrollbar-color:#739398 #102b39
+}
+@keyframes gv-open{from{transform:translateY(12px);opacity:0}}
+.gv-panel h2{font-size:clamp(27px,3.2vw,42px);margin:12px 36px 20px 0}
+.gv-panel .gv-kicker{padding-right:36px}
+.gv-panel h3{margin:19px 0 15px;font:700 23px/1.15 Barlow,sans-serif}
+.gv-panel p,.gv-panel small{line-height:1.52;color:var(--muted)}
+.gv-panel p{margin:0 0 18px}
+.gv-panel small{display:block;margin-top:14px;font-size:12px}
+.gv-panel a{color:var(--teal);text-underline-offset:3px}
+.gv-panel a:hover{color:var(--paper)}
+.gv-close{position:absolute;right:15px;top:16px;width:38px;height:38px;font-size:16px}
+.gv-stack{display:grid;gap:9px}
+.gv-btn{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  width:100%;min-height:46px;padding:11px 20px;border:1px solid var(--line);border-radius:5px;
+  white-space:normal;background:#143241;color:var(--paper);
+  font:700 19px/1.1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.035em;
+  transition:background .16s
+}
+.gv-btn.danger{color:#ffab96}
+.gv-btn:not(:disabled):hover{border-color:var(--gold);background:#254554}
+.gv-btn.primary{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+.gv-btn.primary:hover{background:#ffdc76}
+#gvInspect{width:max-content;box-shadow:0 5px 0 var(--ink)}
+#gvInspect kbd,.gv-btn.choice span{color:var(--paper);background:var(--ink)}
+.gv-btn.choice{text-align:left;justify-content:flex-start;text-transform:none;letter-spacing:.005em;padding:10px 13px}
+.gv-btn.choice span{display:grid;place-items:center;color:var(--gold);font-size:16px;flex:none;width:28px;height:28px;border-radius:50%}
+.gv-btn.choice.miss{background:#6f303044;color:#e9aa99;border-color:#e9aa99;cursor:default}
+#gvFeedback:not(:empty){margin-top:12px;color:#ffb49d}
+.gv-fact{padding:14px 17px;border-left:3px solid var(--teal);background:#36dbc013}
+.gv-source{font-size:14px}
+.gv-keys{display:grid;grid-template-columns:min-content auto;gap:9px 14px;align-items:center;margin-bottom:18px}
+.gv-keys kbd{text-align:center;white-space:nowrap}
+.gv-touch{display:none}
+.gv-panel.gv-map{width:min(1080px,100%);padding:clamp(17px,2.3vw,32px)}
+.gv-map h2{margin-bottom:10px}
+.gv-chart{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,32%);gap:16px}
+#gvBoard{position:relative;border-radius:5px;overflow:hidden;min-height:315px;background:#112e39}
+#gvFull,#gvPoints{position:absolute;inset:0}
+#gvPoints button{position:absolute;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%)}
+#gvPoints button:hover{outline:2px solid white}
+#gvIndex{display:grid;gap:4px}
+#gvIndex button{
+  padding:8px 10px;background:#fff1;display:flex;outline-offset:-2px;
+  align-items:center;gap:10px;text-align:left;font:700 17px/1.15 Barlow,sans-serif;
+  min-height:38px;border-radius:4px
+}
+#gvIndex span{color:#adc3ca;font-size:14px;font-variant-numeric:tabular-nums}
+#gvIndex .active,#gvIndex button:hover{background:var(--gold);color:var(--ink)}
+#gvIndex .cleared:not(:hover){color:var(--teal)}
+#gvIndex .active span,#gvIndex button:hover span{color:inherit}
+#gvIndex svg{margin-left:auto;width:1em;height:1em}
+@media (pointer:coarse),(max-width:740px) {
+  #gvStick{display:grid}
+  .gv-touch{display:block}
+  #gvMini span,#gvTips,#gvMap,#gvInspect kbd{display:none}
+  #gvMini{width:108px;left:auto;right:var(--gutter)}
+  #gvGuideWrap{bottom:calc(26px + var(--gutter))}
+  #gvGuide{gap:5px;flex-wrap:wrap;justify-content:center;width:116px;padding:8px 4px;font-size:17px}
+  #gvAuto{width:100%;padding:0;border:0;font-size:14px;white-space:normal}
+  #gvStick{width:min(26vw,111px)}
+  #gvMini{width:min(26vw,128px)}
+  #gvInspect{font-size:16px;max-width:36vw;padding:10px}
+  .gv-objective{width:min(345px,calc(100vw - 98px));padding:11px 13px}
+  .gv-objective h2{font-size:21px;margin:6px 0}
+  .gv-objective .gv-kicker{font-size:12px}
+  #gvClue{font-size:13px}
+  #gvMeter{margin-top:8px}
+}
+@media(max-width:740px) {
+  .gv-chart{grid-template-columns:100%}
+  #gvBoard{min-height:clamp(248px,36dvh,360px)}
+  #gvIndex button{min-height:42px}
+  .gv-map h2{font-size:25px;margin-top:7px}
+  .gv-map p{font-size:14px}
+}
+@media(max-height:500px) {
+  .gv-objective h2{font-size:19px}
+  #gvTips,#gvClue{display:none}
+  #gvGuideWrap{bottom:var(--gutter)}
+  #gvMini,#gvStick{width:93px}
+}
+@media(prefers-reduced-motion:reduce){.gv-panel{animation:none}}

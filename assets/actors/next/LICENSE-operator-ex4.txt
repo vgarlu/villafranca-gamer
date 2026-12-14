@@ -1,0 +1,6 @@
+This work is based on "Ex4"
+(https://sketchfab.com/3d-models/1f36aafe9b014825a2234623fb9ffec3)
+by Nelson03 (https://sketchfab.com/Nelson03)
+licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+Converted to glTF and optimized for the web by paprika3D. Stored locally as
+assets/actors/next/operator_ex4.glb.

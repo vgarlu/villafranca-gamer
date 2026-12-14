@@ -1,0 +1,6 @@
+This work is based on "Soldier fully rigged character"
+(https://sketchfab.com/3d-models/d5ee1b51099741d2b5e4010f4f781263)
+by Bad boy for life (https://sketchfab.com/AnnonymousCreator)
+licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+Converted to glTF and optimized for the web by paprika3D. Stored locally as
+assets/actors/next/soldier_face.glb.
