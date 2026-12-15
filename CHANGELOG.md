@@ -13,6 +13,9 @@ and [AAA_PASS_REPORT.md](AAA_PASS_REPORT.md) for the detailed verification recor
 
 ### Added
 
+- Deployed at https://villafranca-gamer.garlu.dev (OVH VPS: nginx on 127.0.0.1:8083 behind
+  the Caddy L4 SNI route; GitHub backup at vgarlu/villafranca-gamer). Chrome verified over
+  live HTTPS: both game modes boot with zero console errors.
 - Recorded CC0 single-shot samples (`assets/audio/shots/`, already shipped) are now the
   primary arena shot layer: decoded once on match start via `root.fetch` + `decodeAudioData`,
   pitch-jittered per shot, routed through the existing positional tail (HRTF panner, distance
